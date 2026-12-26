@@ -1,0 +1,15 @@
+# Render Blueprint: one Docker web service on the free plan, with the database on Neon.
+services:
+  - type: web
+    name: payment-ledger
+    runtime: docker
+    plan: free
+    region: oregon   # keep the Neon project in AWS US West 2, next to it
+    healthCheckPath: /actuator/health/liveness   # does not touch the database, so Neon can still pause
+    envVars:
+      - key: SPRING_DATASOURCE_URL   # jdbc:postgresql://HOST/DB?sslmode=require
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
