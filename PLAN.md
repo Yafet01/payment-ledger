@@ -61,14 +61,14 @@ Money is a whole number in minor units plus a currency. UGX has no decimals, so 
 | `account` | Provider float, merchant payable, fees, suspense | Unique (sandbox, code) |
 | `payment` | Amount, state, our reference, next check time | Unique (sandbox, idempotency key); unique reference; stores a hash of the request |
 | `journal_entry` | One financial event and its cause | Unique (payment, kind) where a payment is set, so it cannot settle twice |
-| `posting` | One signed amount on one account | Postings in an entry sum to zero, checked by the database at commit; no updates or deletes |
+| `posting` | One signed amount on one account | Postings in an entry sum to zero, checked by the database at commit; no edits; a committed entry accepts no more postings |
 | `provider_event` | Every callback exactly as received, and what we did with it | Unique hash of the body; repeats raise a counter |
 | `outbox` | Work to do after commit, first of all "send this payment" | Written in the same transaction as the payment |
 | `statement_line` | One row of the provider's statement | Unique (sandbox, provider transaction id) |
 | `recon_run` | One reconciliation and its totals | |
 | `recon_item` | One mismatch: type, action taken, open or resolved | Unique (run, payment or statement line) |
 
-Balances are not stored; they are the sum of an account's postings. Expired sandboxes are removed whole by a separate database role, the only one allowed to delete postings.
+Balances are not stored; they are the sum of an account's postings. Postings can only be deleted along with their whole sandbox, and only once it has expired; the database refuses anything else.
 
 ### Example entries
 
@@ -126,7 +126,7 @@ Print the random seed so any failure can be replayed. Keep the CI run under a mi
 
 ## Risks
 
-- **Free hosting may be too small.** Render's free plan has 512 MB of memory and 0.1 CPU, which is tight for Spring Boot. Step 1 tests this first. If it fails, use the $7 a month plan or another host.
+- **Free hosting may be too small.** Render's free plan has 512 MB of memory and 0.1 CPU, which is tight for Spring Boot. Step 1 measured it: about 45 seconds for the first visit after a quiet spell, and 0.5 to 2.4 seconds once awake. Measure again at step 7; if it gets too slow, use the $7 a month plan or another host.
 - **The free host sleeps after 15 minutes.** Scheduled jobs stop too, so overdue checks run at startup and the page has a "Reconcile now" button.
 - **Growing too big.** Payouts and Kafka wait until version 1 is live.
 

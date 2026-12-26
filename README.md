@@ -2,7 +2,7 @@
 
 Collects simulated mobile-money payments and keeps the books right when the provider's callbacks arrive twice, late, out of order or never. No real money or provider is involved.
 
-**Status:** skeleton only (step 1 of [the plan](PLAN.md)). There is no ledger yet.
+**Status:** step 2 of [the plan](PLAN.md). The [ledger tables](src/main/resources/db/migration/V1__ledger.sql) and their rules exist; nothing creates payments yet.
 
 ## Run it
 
