@@ -17,6 +17,17 @@ export function App() {
   const watchUntil = useRef(0);
   const [watching, setWatching] = useState(false);
 
+  // Kept until the server answers, so pressing Send again after a lost reply cannot pay twice.
+  const unanswered = useRef<{ payer: string; amount: string; key: string } | null>(null);
+
+  const forget = useCallback(() => {
+    localStorage.removeItem(STORED);
+    unanswered.current = null;
+    setSandbox(null);
+    setBooks(null);
+    setStatement(null);
+  }, []);
+
   const refresh = useCallback(async (id: string) => {
     try {
       const [nextBooks, nextStatement] = await Promise.all([api.readBooks(id), api.readStatement(id)]);
@@ -25,14 +36,11 @@ export function App() {
       return nextBooks;
     } catch (error) {
       if (error instanceof api.ApiError && error.status === 404) {
-        localStorage.removeItem(STORED);
-        setSandbox(null);
-        setBooks(null);
-        setStatement(null);
+        forget();
       }
       return null;
     }
-  }, []);
+  }, [forget]);
 
   useEffect(() => {
     if (sandbox) {
@@ -69,6 +77,11 @@ export function App() {
       watchUntil.current = Date.now() + 20_000;
       setWatching(true);
     } catch (error) {
+      if (error instanceof api.ApiError && error.status === 404) {
+        forget();
+        setProblem('Your demo data had expired. Try again to start afresh.');
+        return;
+      }
       setProblem(error instanceof api.ApiError ? error.message : 'Could not reach the server. Please try again.');
     } finally {
       setBusy(false);
@@ -78,8 +91,13 @@ export function App() {
   function send(event: FormEvent) {
     event.preventDefault();
     const payer = `2567000000${String(failure).padStart(2, '0')}`;
+    if (unanswered.current?.payer !== payer || unanswered.current.amount !== amount) {
+      unanswered.current = { payer, amount, key: crypto.randomUUID() };
+    }
+    const { key } = unanswered.current;
     void act(async (id) => {
-      await api.pay(id, crypto.randomUUID(), Number(amount), payer);
+      await api.pay(id, key, Number(amount), payer);
+      unanswered.current = null;
       // On a phone the payments are below the form, out of sight.
       const payments = document.getElementById('payments');
       if (payments && payments.getBoundingClientRect().top > window.innerHeight) {

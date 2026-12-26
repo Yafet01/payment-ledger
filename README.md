@@ -17,7 +17,7 @@ You ask a mobile-money provider to collect UGX 5,000 and the reply never comes. 
 1. **Save first.** The payment and its reference are saved before the provider is called, so a crash cannot lose track of a request.
 2. **Silence is "unknown", never "failed".** Only the provider can say that a payment failed.
 3. **One set of rules.** Callbacks, status checks and statement lines all go through the [same state table](src/main/java/io/github/yafet01/paymentledger/ledger/PaymentRules.java), so they cannot disagree.
-4. **The database guards the books.** Every entry must sum to zero, saved entries cannot be changed, and a payment cannot settle twice. These rules are in [SQL](src/main/resources/db/migration/V1__ledger.sql), not in Java.
+4. **The database guards the books.** Every entry must sum to zero, saved entries cannot be changed, and a payment cannot settle twice. These rules are in SQL ([entries](src/main/resources/db/migration/V1__ledger.sql), [payments](src/main/resources/db/migration/V2__payments.sql)), not in Java.
 5. **The statement has the last word.** [Reconciliation](src/main/java/io/github/yafet01/paymentledger/ledger/Reconciliation.java) books every difference. Money it cannot explain goes to suspense, with a note for a person.
 
 The fake provider runs in the same app but is only reached over HTTP. It has its own tables, which the ledger never reads. It chooses how to misbehave from the payer's number, so the ledger is never told that a test is running.
@@ -39,7 +39,13 @@ Run it yourself. It needs Java 25, Maven and Docker:
 mvn verify
 ```
 
-The run prints its seed. Add `-Dproof.seed=N` to use the same payments and failures again, or `-Dproof.payments=1000` for a bigger run. Timing still varies between runs, because the callbacks are real HTTP requests.
+That sends 200 random payments and prints its seed. The results above came from:
+
+```
+mvn verify "-Dproof.payments=1000" "-Dproof.seed=2026"
+```
+
+The same seed gives the same payments and failures. Timing still varies between runs, because the callbacks are real HTTP requests.
 
 ## Run it
 

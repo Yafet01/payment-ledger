@@ -28,7 +28,7 @@ Tests that pass the first time deserve suspicion, so I put bugs in on purpose an
 | Reconciliation skips corrections for false payments | Our balance no longer equals the provider's |
 | The guards against settling twice are removed | A payment settles twice |
 
-The bigger run found a real one. With 200 payments everything passed; with 1,000 the ledger could not keep up. The worker took ten payments at a time and waited for the slowest, so a few timeouts held back everyone else. It now takes fifty. A batch still waits for its slowest reply, and the code says so.
+A bigger run showed a speed limit, not a wrong balance. With 1,000 payments, the ledger did not finish within the test's 40-second wait. The worker took ten payments at a time and waited for the slowest, so a few timeouts held back everyone else. It now takes fifty, and the same run finishes in time. A batch still waits for its slowest reply, and the code says so.
 
 ## What I would do next
 
