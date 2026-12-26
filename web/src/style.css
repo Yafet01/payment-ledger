@@ -1,0 +1,399 @@
+:root {
+  --ink: #14211e;
+  --quiet: #52625e;
+  --line: #d5dedb;
+  --page: #f3f6f5;
+  --paper: #ffffff;
+  --green: #00463c;
+  --green-soft: #dcefe9;
+  --red: #a3291a;
+  --red-soft: #fbe6e2;
+  --amber: #744c00;
+  --amber-soft: #fbefd2;
+  color: var(--ink);
+  background: var(--page);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+header,
+main,
+footer {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+header {
+  padding-top: 32px;
+  padding-bottom: 32px;
+}
+
+h1,
+h2,
+h3,
+strong,
+th {
+  font-weight: 600;
+}
+
+.name {
+  margin: 0 0 24px;
+  color: var(--green);
+  font-weight: 600;
+}
+
+h1 {
+  margin: 0 0 12px;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+header p:last-child {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--quiet);
+}
+
+main {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+h2 {
+  margin: 0 0 12px;
+  font-size: 1.125rem;
+}
+
+.panel,
+.compare,
+.payment {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.panel {
+  display: grid;
+  gap: 12px;
+}
+
+fieldset {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.choice {
+  display: flex;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.choice:hover {
+  background: var(--page);
+}
+
+.choice:has(:checked) {
+  background: var(--green-soft);
+}
+
+.choice input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 4px 0 0;
+  accent-color: var(--green);
+}
+
+.choice strong,
+.choice small {
+  display: block;
+}
+
+.choice strong {
+  font-weight: 600;
+}
+
+.choice small {
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
+
+.amount {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.amount input,
+button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid #83938f;
+  border-radius: 8px;
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+button:hover:enabled {
+  background: var(--page);
+}
+
+button.primary {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+}
+
+button.primary:hover:enabled {
+  background: #00332c;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid #1c8f7c;
+  outline-offset: 2px;
+}
+
+.problem {
+  margin: 0;
+  color: var(--red);
+}
+
+.problem:empty {
+  display: none;
+}
+
+.results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+
+.compare dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 0;
+}
+
+.compare dt {
+  color: var(--quiet);
+}
+
+.compare dd {
+  margin: 0;
+  font-size: clamp(1.25rem, 3.4vw, 1.75rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accountants rule a final total off with a double line. Here it means the books agree. */
+dl.final dd {
+  width: fit-content;
+  border-bottom: 5px double var(--green);
+}
+
+tfoot th,
+tfoot td {
+  border-top: 1px solid var(--ink);
+}
+
+.verdict {
+  margin: 16px 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--page);
+}
+
+.verdict.match {
+  background: var(--green-soft);
+  color: var(--green);
+  font-weight: 600;
+}
+
+.verdict.differ {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.run p {
+  margin: 16px 0 0;
+  color: var(--quiet);
+}
+
+.run ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.payment + .payment {
+  margin-top: 12px;
+}
+
+.payment h3 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  margin: 0 0 12px;
+  font-size: 1rem;
+}
+
+.state {
+  padding: 0 8px;
+  border-radius: 4px;
+  background: var(--page);
+  font-size: 0.875rem;
+}
+
+.state.succeeded {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.state.failed {
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.state.unknown,
+.state.review {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+code {
+  color: var(--quiet);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.payment ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.payment li {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 8px;
+}
+
+time {
+  color: var(--quiet);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  font-variant-numeric: tabular-nums;
+}
+
+.reviews {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reviews li {
+  display: grid;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--amber-soft);
+}
+
+.empty,
+.note {
+  margin: 0 0 12px;
+  color: var(--quiet);
+}
+
+.scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+th,
+td {
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+tbody th {
+  font-weight: 400;
+}
+
+tfoot th,
+tfoot td {
+  border-bottom: 0;
+  font-weight: 600;
+}
+
+.number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+footer {
+  padding-top: 40px;
+  padding-bottom: 40px;
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
+
+a {
+  color: var(--green);
+}
+
+@media (max-width: 860px) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
