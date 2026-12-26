@@ -1,6 +1,6 @@
 # Payment ledger: plan
 
-Written 26 December 2026. No code yet. The name is a placeholder.
+Written 26 December 2026 and updated as version 1 was built. Changes from the first plan are listed at the end.
 
 ## The idea
 
@@ -59,14 +59,13 @@ Money is a whole number in minor units plus a currency. UGX has no decimals, so 
 |---|---|---|
 | `sandbox` | One visitor's private copy of the demo | Every table below carries `sandbox_id`; expires after 24 hours |
 | `account` | Provider float, merchant payable, fees, suspense | Unique (sandbox, code) |
-| `payment` | Amount, state, our reference, next check time | Unique (sandbox, idempotency key); unique reference; stores a hash of the request |
-| `journal_entry` | One financial event and its cause | Unique (payment, kind) where a payment is set, so it cannot settle twice |
+| `payment` | Amount, state, next check time; its id is our reference | Unique (sandbox, idempotency key) |
+| `journal_entry` | One financial event and its cause | Unique (payment, kind) and (statement line, kind), so nothing is booked twice; corrections are the exception |
 | `posting` | One signed amount on one account | Postings in an entry sum to zero, checked by the database at commit; no edits; a committed entry accepts no more postings |
-| `provider_event` | Every callback exactly as received, and what we did with it | Unique hash of the body; repeats raise a counter |
-| `outbox` | Work to do after commit, first of all "send this payment" | Written in the same transaction as the payment |
+| `provider_event` | Everything the provider told us, and what we did with it | Unique hash of a callback's body; repeats raise a counter |
 | `statement_line` | One row of the provider's statement | Unique (sandbox, provider transaction id) |
-| `recon_run` | One reconciliation and its totals | |
-| `recon_item` | One mismatch: type, action taken, open or resolved | Unique (run, payment or statement line) |
+| `recon_run` | One reconciliation and both balances | |
+| `review_item` | One mismatch or odd message, what the system did, and whether a person is needed | Unique (sandbox, subject, reason) |
 
 Balances are not stored; they are the sum of an account's postings. Postings can only be deleted along with their whole sandbox, and only once it has expired; the database refuses anything else.
 
@@ -80,14 +79,14 @@ Balances are not stored; they are the sum of an account's postings. Postings can
 
 ### Payment states
 
-`CREATED` → `PENDING` or `UNKNOWN` → `SUCCEEDED` or `FAILED`
+`CREATED` → `PENDING` or `UNKNOWN` → `SUCCEEDED`, `FAILED` or `REVIEW` (a different amount was paid)
 
 | What arrives | Payment is open | Already succeeded | Already failed |
 |---|---|---|---|
 | Success | Settle and post | Count as duplicate | Settle and post (the money moved), add to review |
 | Failure | Mark failed | Keep success, add to review | Count as duplicate |
 | Timeout | Mark unknown, check again later | Ignore | Ignore |
-| Success with the wrong amount | Post the real amount to suspense, add to review | Add to review | Post the real amount to suspense, add to review |
+| Success with the wrong amount | Post the real amount to suspense, move to `REVIEW` | Add to review | Post the real amount to suspense, add to review |
 
 - **Callback before our request returns:** normal, because the reference is already saved. A slower reply must not overwrite a final state.
 - **Unknown reference:** store the event and add it to review.
@@ -103,7 +102,7 @@ Each step ends with a check that must pass before the next starts.
 |---|---|---|
 | 1 | Skeleton, CI, deployed health page | The live page answers from the free host |
 | 2 | Ledger tables and rules | The database refuses an unbalanced entry and an edited posting |
-| 3 | Create-payment API and outbox | 50 identical requests at once create one payment |
+| 3 | Create-payment API | 50 identical requests at once create one payment |
 | 4 | Fake provider with failure switches; callback handling | Every cell in the state table has a test |
 | 5 | Checking unknown payments | A payment whose callback is dropped still settles |
 | 6 | Statement and reconciliation | Each mismatch type is found and handled; a second run changes nothing |
@@ -141,3 +140,13 @@ Print the random seed so any failure can be replayed. Keep the CI run under a mi
 - Render [free plan limits](https://render.com/docs/free) and [plan sizes](https://render.com/docs/compute-plans).
 - UGX has 0 decimals in the official ISO 4217 list.
 - Nkap: README only. I did not run it or read its code.
+
+## What changed while building
+
+- **No outbox table.** The payment row holds its own next check time, which does the same job.
+- **No request hash.** A repeated request is compared with the saved payment directly.
+- **One review list.** Callbacks and reconciliation both write to it.
+- **A `REVIEW` state** for payments where the wrong amount was paid.
+- **Corrections move money to suspense.** When the statement disagrees with a settled payment, only the difference moves, and the first entry stays.
+- **Removing old sandboxes** is guarded by a database rule, not a separate database user.
+- **Kafka was left out.** Nothing in version 1 needs it.
