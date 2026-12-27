@@ -21,13 +21,12 @@ export const example: Payment = {
 /** Turns what the ledger recorded into messages that cross, or fail to cross, between the two sides. */
 function messages(payment: Payment): Row[] {
   const collect: Row = { direction: 'out', label: `Collect ${ugx(payment.amount)}`, at: payment.createdAt, note: 'Saved before sending.' };
-  if (payment.events.length === 0) {
-    return [collect];
-  }
   const failure = failureOf(payment)?.number;
-  const rows: Row[] = [];
+  const rows = [collect];
+  // A callback can be recorded before the reply to the request that caused it.
+  let requested = false;
   let checked = false;
-  payment.events.forEach((e, i) => {
+  payment.events.forEach((e) => {
     const note = outcomes[e.outcome] ?? '';
     const paid = e.status === 'SUCCESSFUL' && e.amount ? ` ${ugx(e.amount)}` : '';
     const lost = e.status === 'NO_ANSWER';
@@ -42,12 +41,15 @@ function messages(payment: Payment): Row[] {
       return;
     }
     if (e.source === 'request') {
-      const out = i === 0 ? collect : { ...collect, at: undefined, note: undefined, label: `${collect.label} again` };
-      if (lost && failure === 10) {
-        rows.push({ ...out, lost: true, at: e.at, note });
+      const first = !requested;
+      requested = true;
+      if (first && lost && failure === 10) {
+        rows[0] = { ...collect, lost: true, at: e.at, note };
         return;
       }
-      rows.push(out);
+      if (!first) {
+        rows.push({ direction: 'out', label: `${collect.label} again` });
+      }
     } else {
       if (!checked && (failure === 3 || failure === 9)) {
         rows.push({ direction: 'in', label: 'Callback', lost: true, note: 'It never came, so the ledger asks.' });

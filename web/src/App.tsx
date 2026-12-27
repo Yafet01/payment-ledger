@@ -186,7 +186,7 @@ export function App() {
           payment={shown}
           books={books}
           statement={statement}
-          live={watching}
+          live={watching && !chosen}
           busy={busy}
           onReconcile={() => act(api.reconcile)}
           onDeposit={() => act(api.deposit)}
@@ -223,7 +223,7 @@ export function App() {
                   >
                     <span className="number">{ugx(p.amount)}</span>
                     <span>{failureOf(p)?.name}</span>
-                    <State payment={p} />
+                    <State payment={p} books={books} />
                   </button>
                 </li>
               ))}
@@ -287,7 +287,7 @@ function Stage(props: {
 
       <div className="band outcome">
         <p>
-          <State payment={payment} />
+          <State payment={payment} books={books} />
           <span>Booked {ugx(isExample ? payment.amount : booked)}</span>
         </p>
         <p>This payment</p>
@@ -343,9 +343,12 @@ function Stage(props: {
   );
 }
 
-const State = ({ payment }: { payment: Payment }) => (
-  <span className={`state ${payment.state.toLowerCase()}`}>{states[payment.state]}</span>
-);
+function State({ payment, books }: { payment: Payment; books: Books | null }) {
+  // The ledger keeps "paid" as history, but the statement has since shown that no money came.
+  const disproved = books?.reviews.some((r) => r.subject === payment.id && r.reason === 'not_on_statement');
+  const state = disproved ? 'REVIEW' : payment.state;
+  return <span className={`state ${state.toLowerCase()}`}>{states[state]}</span>;
+}
 
 function Journal({ books }: { books: Books }) {
   return (

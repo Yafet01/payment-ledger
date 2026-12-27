@@ -221,6 +221,7 @@ form .problem {
 /* The stage */
 
 .stage {
+  container-type: inline-size;
   overflow: hidden;
   border: 1px solid var(--ink);
   border-radius: 4px;
@@ -445,7 +446,8 @@ form .problem {
 .figure {
   width: fit-content;
   border-bottom: 6px double transparent;
-  font-size: clamp(1.25rem, 3vw, 2.25rem);
+  /* nine digits must fit the narrower, provider's column; both totals stay the same size */
+  font-size: calc((26cqi - 48px) / 8.6);
   font-weight: 700;
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
@@ -636,7 +638,7 @@ footer {
 }
 
 /* On a phone the two sides become rails, and what the ledger did sits under each message. */
-@media (max-width: 760px) {
+@media (max-width: 860px) {
   nav,
   header,
   main,
@@ -691,6 +693,10 @@ footer {
 
   .totals > .verdict {
     order: 3;
+  }
+
+  .figure {
+    font-size: min((50cqi - 32px) / 8.6, 2rem);
   }
 
   .totals > :last-child button {
