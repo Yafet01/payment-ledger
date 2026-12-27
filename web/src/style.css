@@ -280,6 +280,12 @@ form .problem {
   padding: 8px var(--inset) 0;
 }
 
+.message .theirs {
+  grid-column: 3;
+  grid-row: 1;
+  padding: 8px var(--inset) 0;
+}
+
 .message time {
   margin-right: 4px;
   color: var(--quiet);
@@ -384,6 +390,10 @@ form .problem {
 .arriving .label,
 .arriving .note {
   animation: appear 300ms var(--ease) backwards;
+}
+
+.arriving .theirs {
+  animation: appear 300ms var(--ease) 500ms backwards;
 }
 
 .arriving.reply * {
@@ -676,6 +686,7 @@ footer {
   }
 
   .stage .note,
+  .stage .theirs,
   .stage button,
   .outcome,
   .verdict span {
@@ -713,6 +724,19 @@ footer {
     grid-row: 2;
     padding: 0 12px;
     text-align: center;
+  }
+
+  .message .theirs {
+    grid-column: 2;
+    grid-row: 3;
+    padding: 4px 12px 0;
+    text-align: center;
+  }
+
+  .message .theirs span:last-child {
+    padding: 0 8px;
+    border-radius: 4px;
+    background: var(--kiosk);
   }
 
   .band {

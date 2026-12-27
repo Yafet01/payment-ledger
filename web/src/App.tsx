@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import * as api from './api';
 import type { Books, Payment, Statement } from './api';
-import { Exchange, example } from './Exchange';
+import { Exchange, example, exampleLine } from './Exchange';
 import { accounts, failureOf, failures, kinds, payerFor, reasons, states, time, ugx } from './words';
 
 const STORED = 'sandbox';
@@ -288,7 +288,7 @@ function Stage(props: {
         <h2>The provider</h2>
       </div>
 
-      <Exchange key={payment.id} payment={payment} live={props.live} />
+      <Exchange key={payment.id} payment={payment} line={isExample ? exampleLine : line} live={props.live} />
 
       <div className="band outcome">
         <p>
