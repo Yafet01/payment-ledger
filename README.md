@@ -31,7 +31,7 @@ The [main test](src/test/java/io/github/yafet01/paymentledger/PaymentFlowTest.ja
 | Random payments sent (seed 2026, 13 provider behaviours) | 1,000 |
 | Difference from the provider's balance after reconciling | UGX 0 |
 | Payments settled twice | 0 |
-| Whole suite of 54 tests, on a laptop | 1 min 34 s |
+| Whole suite of 57 tests, on a laptop | 1 min 27 s |
 
 Run it yourself. It needs Java 25, Maven and Docker:
 
