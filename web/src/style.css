@@ -1,18 +1,26 @@
 :root {
-  --ink: #14211e;
-  --quiet: #52625e;
-  --line: #d5dedb;
-  --page: #f3f6f5;
-  --paper: #ffffff;
-  --green: #00463c;
-  --green-soft: #dcefe9;
-  --red: #a3291a;
-  --red-soft: #fbe6e2;
-  --amber: #744c00;
-  --amber-soft: #fbefd2;
+  --ink: #15161c;
+  --quiet: #565a68;
+  --line: #d9dbe3;
+  --page: #ffffff;
+  --network: #f0f1f5;
+  /* ballpoint on our side, painted kiosk on the provider's */
+  --pen: #2038c8;
+  --kiosk: #ffc928;
+  --kiosk-line: #c08a00;
+  --good: #0a6640;
+  --good-soft: #d9f0e3;
+  --red: #c4210f;
+  --red-soft: #ffe2dc;
+  --amber: #6b4700;
+  --amber-soft: #ffedc2;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* our books, the network, the provider's books */
+  --ours: 32%;
+  --theirs: 26%;
   color: var(--ink);
   background: var(--page);
-  font: 16px/1.5 system-ui, sans-serif;
+  font: 16px/1.5 'Ubuntu Sans Variable', system-ui, sans-serif;
 }
 
 * {
@@ -23,17 +31,28 @@ body {
   margin: 0;
 }
 
+nav,
 header,
 main,
 footer {
-  max-width: 1160px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 0 24px;
 }
 
-header {
-  padding-top: 32px;
-  padding-bottom: 32px;
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
 }
 
 h1,
@@ -41,142 +60,142 @@ h2,
 h3,
 strong,
 th {
-  font-weight: 600;
+  font-weight: 700;
+}
+
+nav {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  min-height: 64px;
 }
 
 .name {
-  margin: 0 0 24px;
-  color: var(--green);
-  font-weight: 600;
+  margin-right: auto;
+  font-weight: 700;
+}
+
+a {
+  color: var(--pen);
+  text-underline-offset: 4px;
+}
+
+header {
+  padding-top: 16px;
+  padding-bottom: 32px;
 }
 
 h1 {
-  margin: 0 0 12px;
-  font-size: clamp(1.75rem, 4vw, 2.5rem);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+  font-size: 1.25rem;
+  line-height: 1.4;
 }
 
-header p:last-child {
-  max-width: 62ch;
-  margin: 0;
+header p {
+  max-width: 68ch;
   color: var(--quiet);
 }
 
 main {
   display: grid;
-  grid-template-columns: 340px minmax(0, 1fr);
-  gap: 32px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
 }
 
 h2 {
-  margin: 0 0 12px;
-  font-size: 1.125rem;
+  margin-bottom: 12px;
+  font-size: 1.25rem;
 }
 
-.panel,
-.compare,
-.payment {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 20px;
+/* Controls */
+
+.sentence {
+  font-size: clamp(1.75rem, 4.2vw, 3rem);
+  font-weight: 700;
+  line-height: 1.4;
 }
 
-.panel {
-  display: grid;
-  gap: 12px;
-}
-
-fieldset {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
+/* The blanks in the sentence are the controls. */
+.sentence input,
+.sentence select {
+  max-width: 100%;
+  padding: 0 4px;
   border: 0;
-}
-
-legend {
-  margin-bottom: 8px;
-  padding: 0;
-  font-size: 1.125rem;
-  font-weight: 600;
-}
-
-.choice {
-  display: flex;
-  gap: 8px;
-  padding: 4px 8px;
-  border-radius: 8px;
+  border-bottom: 3px solid var(--pen);
+  border-radius: 0;
+  background: transparent;
+  color: var(--pen);
+  font: inherit;
   cursor: pointer;
 }
 
-.choice:hover {
-  background: var(--page);
+.sentence input {
+  width: 4.6em;
+  appearance: textfield;
+  cursor: text;
 }
 
-.choice:has(:checked) {
-  background: var(--green-soft);
+.sentence input::-webkit-inner-spin-button {
+  display: none;
 }
 
-.choice input {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  margin: 4px 0 0;
-  accent-color: var(--green);
+/* Browsers without this keep the fixed width above. */
+@supports (field-sizing: content) {
+  .sentence input,
+  .sentence select {
+    width: auto;
+    min-width: 1.5em;
+    field-sizing: content;
+  }
 }
 
-.choice strong,
-.choice small {
-  display: block;
+.sentence option,
+.sentence optgroup {
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 400;
 }
 
-.choice strong {
-  font-weight: 600;
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin-top: 20px;
 }
 
-.choice small {
+.go p {
   color: var(--quiet);
-  font-size: 0.875rem;
 }
 
-.amount {
-  display: grid;
-  gap: 4px;
-  font-weight: 600;
-}
-
-.amount input,
 button {
-  min-height: 44px;
-  padding: 8px 16px;
-  border: 1px solid #83938f;
-  border-radius: 8px;
-  background: var(--paper);
+  min-height: 48px;
+  padding: 8px 20px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: #fff;
   color: inherit;
   font: inherit;
 }
 
 button {
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
-  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 150ms var(--ease);
 }
 
 button:hover:enabled {
-  background: var(--page);
+  background: var(--network);
 }
 
 button.primary {
-  border-color: var(--green);
-  background: var(--green);
+  border-color: var(--pen);
+  background: var(--pen);
   color: #fff;
 }
 
 button.primary:hover:enabled {
-  background: #00332c;
+  background: #16279a;
 }
 
 button:disabled {
@@ -185,105 +204,313 @@ button:disabled {
 }
 
 :focus-visible {
-  outline: 3px solid #1c8f7c;
+  outline: 3px solid #7d8df0;
   outline-offset: 2px;
 }
 
-.problem {
-  margin: 0;
+form .problem {
+  margin-top: 12px;
   color: var(--red);
+  font-weight: 500;
 }
 
 .problem:empty {
   display: none;
 }
 
-.results {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 32px;
+/* The stage */
+
+.stage {
+  overflow: hidden;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: linear-gradient(
+    to right,
+    #fff var(--ours),
+    var(--network) var(--ours) calc(100% - var(--theirs)),
+    var(--kiosk) calc(100% - var(--theirs))
+  );
 }
 
-.compare dl {
+.band,
+.message {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  grid-template-columns: var(--ours) minmax(0, 1fr) var(--theirs);
+}
+
+.band > * {
+  padding: 16px 24px;
+}
+
+.heads > * {
   margin: 0;
+  padding-top: 20px;
 }
 
-.compare dt {
+.heads > p {
   color: var(--quiet);
+  line-height: 30px;
+  text-align: center;
 }
 
-.compare dd {
-  margin: 0;
-  font-size: clamp(1.25rem, 3.4vw, 1.75rem);
-  font-weight: 600;
+.exchange {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-height: 256px;
+  padding: 8px 0 24px;
+}
+
+.message .note {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: end;
+  padding: 0 24px;
+  /* the last line of the note sits on the message's own line */
+  transform: translateY(8px);
+}
+
+.message time {
+  margin-right: 4px;
+  color: var(--quiet);
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
 
-/* Accountants rule a final total off with a double line. Here it means the books agree. */
-dl.final dd {
-  width: fit-content;
-  border-bottom: 5px double var(--green);
+.wire {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 44px;
+  padding: 8px 20px 12px;
+  text-align: center;
 }
 
-tfoot th,
-tfoot td {
-  border-top: 1px solid var(--ink);
+.label {
+  font-weight: 500;
 }
 
-.verdict {
-  margin: 16px 0;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: var(--page);
+.line {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  left: 0;
+  border-top: 2px solid var(--pen);
 }
 
-.verdict.match {
-  background: var(--green-soft);
-  color: var(--green);
-  font-weight: 600;
+.line::before,
+.line::after {
+  position: absolute;
+  content: '';
 }
 
-.verdict.differ {
-  background: var(--amber-soft);
-  color: var(--amber);
+/* where it left from */
+.line::before {
+  top: -6px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--pen);
 }
 
-.run p {
-  margin: 16px 0 0;
+/* where it landed */
+.line::after {
+  top: -6px;
+  right: 1px;
+  width: 8px;
+  height: 8px;
+  border: solid var(--pen);
+  border-width: 2px 2px 0 0;
+  rotate: 45deg;
+}
+
+.in .line {
+  scale: -1 1;
+}
+
+.in .line::before {
+  background: var(--ink);
+}
+
+.lost .label {
+  color: var(--red);
+}
+
+.lost .line {
+  right: 50%;
+  border-top: 2px dashed var(--red);
+}
+
+.in.lost .line {
+  right: 0;
+  left: 50%;
+}
+
+.lost .line::before {
+  background: var(--red);
+}
+
+/* stopped halfway: a cross in place of an arrowhead */
+.lost .line::after {
+  top: -9px;
+  right: -16px;
+  width: 16px;
+  height: 16px;
+  border: 0;
+  background:
+    linear-gradient(var(--red), var(--red)) center / 100% 2px no-repeat,
+    linear-gradient(var(--red), var(--red)) center / 2px 100% no-repeat;
+}
+
+.waiting .note {
   color: var(--quiet);
+  transform: none;
 }
 
-.run ul {
-  margin: 8px 0 0;
-  padding-left: 20px;
+.arriving .line {
+  animation: cross 700ms var(--ease) backwards;
 }
 
-.payment + .payment {
-  margin-top: 12px;
+.arriving .label,
+.arriving .note {
+  animation: appear 300ms var(--ease) backwards;
 }
 
-.payment h3 {
+.arriving.reply * {
+  animation-delay: 500ms;
+}
+
+@keyframes cross {
+  from {
+    clip-path: inset(-10px 100% -10px 0);
+  }
+  to {
+    clip-path: inset(-10px -18px -10px -6px);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arriving * {
+    animation: none !important;
+  }
+}
+
+.outcome {
+  font-variant-numeric: tabular-nums;
+}
+
+.outcome > * {
+  border-top: 1px solid var(--line);
+}
+
+.outcome > :first-child {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 12px;
-  align-items: center;
-  margin: 0 0 12px;
+}
+
+.outcome > :nth-child(2) {
+  color: var(--quiet);
+  text-align: center;
+}
+
+.outcome > :last-child,
+.totals > :last-child {
+  border-color: var(--kiosk-line);
+}
+
+.totals > * {
+  padding-top: 20px;
+  padding-bottom: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.totals h3 {
+  color: var(--quiet);
   font-size: 1rem;
+  font-weight: 400;
+}
+
+.totals > :last-child h3 {
+  color: #4d3a00;
+}
+
+.figure {
+  width: fit-content;
+  border-bottom: 6px double transparent;
+  font-size: clamp(1.25rem, 3vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Accountants rule a final total off with a double line. Here it means the books agree. */
+.match .figure {
+  border-color: currentColor;
+}
+
+.totals > :last-child button {
+  margin-top: 16px;
+  background: transparent;
+  color: inherit;
+  font-weight: 500;
+}
+
+.totals > :last-child button:hover:enabled {
+  background: #ffdc70;
+}
+
+.totals > :last-child button:focus-visible {
+  outline-color: var(--pen);
+}
+
+.verdict {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  align-content: start;
+  text-align: center;
+}
+
+.run ul {
+  margin-top: 4px;
+  text-align: left;
+  list-style: disc;
+  padding-left: 16px;
+}
+
+.verdict strong {
+  display: block;
+  font-size: 1.25rem;
+}
+
+.match .verdict strong {
+  color: var(--good);
+}
+
+.run {
+  color: var(--quiet);
+  font-size: 0.875rem;
 }
 
 .state {
   padding: 0 8px;
-  border-radius: 4px;
-  background: var(--page);
-  font-size: 0.875rem;
+  border-radius: 2px;
+  background: var(--network);
+  font-weight: 500;
 }
 
 .state.succeeded {
-  background: var(--green-soft);
-  color: var(--green);
+  background: var(--good-soft);
+  color: var(--good);
 }
 
 .state.failed {
@@ -297,70 +524,75 @@ tfoot td {
   color: var(--amber);
 }
 
+/* Below the stage */
+
+.reviews li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: baseline;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.reviews code {
+  margin-left: auto;
+}
+
+.payments {
+  border-top: 1px solid var(--line);
+}
+
+.payments button {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  font-weight: 400;
+  text-align: left;
+}
+
+.payments button:hover,
+.payments button[aria-pressed='true'] {
+  background: var(--network);
+}
+
+.payments .number {
+  text-align: left;
+}
+
 code {
   color: var(--quiet);
   font-size: 0.875rem;
-  font-weight: 400;
 }
 
-.payment ol {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.payment li {
-  display: grid;
-  grid-template-columns: 72px 1fr;
-  gap: 8px;
-}
-
-time {
-  color: var(--quiet);
-  font-size: 0.875rem;
-  line-height: 1.7;
-  font-variant-numeric: tabular-nums;
-}
-
-.reviews {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.reviews li {
-  display: grid;
-  padding: 12px 16px;
-  border-radius: 12px;
-  background: var(--amber-soft);
-}
-
-.empty,
 .note {
-  margin: 0 0 12px;
+  text-wrap: pretty;
+}
+
+section > .note {
+  margin-bottom: 12px;
   color: var(--quiet);
 }
 
 .scroll {
   overflow-x: auto;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--paper);
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.875rem;
 }
 
 th,
 td {
-  padding: 8px 16px;
+  padding: 8px 16px 8px 0;
   border-bottom: 1px solid var(--line);
   text-align: left;
   white-space: nowrap;
@@ -372,28 +604,103 @@ tbody th {
 
 tfoot th,
 tfoot td {
+  border-top: 1px solid var(--ink);
   border-bottom: 0;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .number {
-  text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
+th.number,
+td.number {
+  padding: 8px 0 8px 16px;
+  text-align: right;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 footer {
-  padding-top: 40px;
-  padding-bottom: 40px;
+  padding-top: 48px;
+  padding-bottom: 48px;
   color: var(--quiet);
   font-size: 0.875rem;
 }
 
-a {
-  color: var(--green);
-}
+/* On a phone the two sides become rails, and what the ledger did sits under each message. */
+@media (max-width: 760px) {
+  nav,
+  header,
+  main,
+  footer {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
 
-@media (max-width: 860px) {
-  main {
-    grid-template-columns: minmax(0, 1fr);
+  header {
+    padding-top: 8px;
+    padding-bottom: 24px;
+  }
+
+  .stage {
+    --ours: 24px;
+    --theirs: 24px;
+  }
+
+  .message .note {
+    grid-column: 2;
+    grid-row: 2;
+    padding: 0 12px;
+    transform: none;
+    font-size: 0.875rem;
+    text-align: center;
+  }
+
+  .band {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    background: linear-gradient(to right, #fff 50%, var(--kiosk) 50%);
+  }
+
+  .band > * {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .heads > p,
+  .totals > .verdict {
+    grid-column: 1 / -1;
+    background: var(--network);
+  }
+
+  .heads > p {
+    order: 3;
+    padding: 12px 16px;
+  }
+
+  .outcome > :nth-child(2) {
+    display: none;
+  }
+
+  .totals > .verdict {
+    order: 3;
+  }
+
+  .totals > :last-child button {
+    padding: 8px;
+    font-size: 0.875rem;
+  }
+
+  .payments button {
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 8px 4px;
   }
 }

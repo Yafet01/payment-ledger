@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import * as api from './api';
 import type { Books, Payment, Statement } from './api';
-import { accounts, describe, failures, kinds, reasons, states, time, ugx } from './words';
+import { Exchange, example } from './Exchange';
+import { accounts, failureOf, failures, kinds, payerFor, reasons, states, time, ugx } from './words';
 
 const STORED = 'sandbox';
+const CODE = 'https://github.com/Yafet01/payment-ledger';
+const groups = [...new Set(failures.map((f) => f.group))];
 
 export function App() {
   const [sandbox, setSandbox] = useState(() => localStorage.getItem(STORED));
@@ -11,6 +14,8 @@ export function App() {
   const [statement, setStatement] = useState<Statement | null>(null);
   const [failure, setFailure] = useState(failures[0].number);
   const [amount, setAmount] = useState('5000');
+  // null follows the newest payment
+  const [chosen, setChosen] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   // After an action, keep reading for a while: a late callback can arrive when nothing looks active.
@@ -90,7 +95,7 @@ export function App() {
 
   function send(event: FormEvent) {
     event.preventDefault();
-    const payer = `2567000000${String(failure).padStart(2, '0')}`;
+    const payer = payerFor(failure);
     if (unanswered.current?.payer !== payer || unanswered.current.amount !== amount) {
       unanswered.current = { payer, amount, key: crypto.randomUUID() };
     }
@@ -98,104 +103,135 @@ export function App() {
     void act(async (id) => {
       await api.pay(id, key, Number(amount), payer);
       unanswered.current = null;
-      // On a phone the payments are below the form, out of sight.
-      const payments = document.getElementById('payments');
-      if (payments && payments.getBoundingClientRect().top > window.innerHeight) {
-        payments.scrollIntoView();
+      setChosen(null);
+      // On a phone most of the exchange is below the form, out of sight.
+      const stage = document.getElementById('stage');
+      if (stage && stage.getBoundingClientRect().top > window.innerHeight / 2) {
+        stage.scrollIntoView();
       }
     });
   }
 
   const forPeople = books?.reviews.filter((r) => r.needsPerson) ?? [];
+  const payments = books?.payments ?? [];
+  const shown = payments.find((p) => p.id === chosen) ?? payments[0];
 
   return (
     <>
+      <nav aria-label="Project">
+        <span className="name">Payment ledger</span>
+        <a href={CODE}>Code</a>
+        <a href={`${CODE}/blob/main/docs/case-study.md`}>Case study</a>
+      </nav>
+
       <header>
-        <p className="name">Payment ledger</p>
         <h1>Break a payment, then check the books</h1>
         <p>
-          A mobile-money provider can go quiet, repeat itself or get things wrong. Choose a failure, and see whether this
-          ledger still ends up with the right money. Everything here is simulated.
+          Mobile-money providers go quiet, repeat themselves and get things wrong. Finish the sentence and watch this
+          ledger still end up with the right money. Everything here is simulated.
         </p>
       </header>
 
       <main>
-        <form onSubmit={send} className="panel">
-          <fieldset>
-            <legend>What should go wrong?</legend>
-            {failures.map((f) => (
-              <label key={f.number} className="choice">
-                <input
-                  type="radio"
-                  name="failure"
-                  checked={failure === f.number}
-                  onChange={() => setFailure(f.number)}
-                />
-                <span>
-                  <strong>{f.name}</strong>
-                  {failure === f.number && <small>{f.detail}</small>}
-                </span>
-              </label>
-            ))}
-          </fieldset>
-          <label className="amount">
-            Amount in UGX
-            <input
-              type="number"
-              min={500}
-              max={5000000}
-              step={1}
-              required
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-            />
-          </label>
-          <button className="primary" disabled={busy}>
-            Send this payment
-          </button>
-          <button type="button" disabled={busy} onClick={() => act(api.deposit)}>
-            Pay in money nobody asked for
-          </button>
+        <form onSubmit={send}>
+          <p className="sentence">
+            <label>
+              Send UGX{' '}
+              <input
+                type="number"
+                aria-label="Amount in UGX"
+                min={500}
+                max={5000000}
+                step={1}
+                required
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+              />
+              ,
+            </label>{' '}
+            <label>
+              but{' '}
+              <select
+                aria-label="What goes wrong"
+                aria-describedby="detail"
+                value={failure}
+                onChange={(e) => setFailure(Number(e.target.value))}
+              >
+                {groups.map((group) => (
+                  <optgroup key={group} label={group}>
+                    {failures
+                      .filter((f) => f.group === group)
+                      .map((f) => (
+                        <option key={f.number} value={f.number}>
+                          {f.name[0].toLowerCase() + f.name.slice(1)}
+                        </option>
+                      ))}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+          </p>
+          <div className="go">
+            <button className="primary" disabled={busy}>
+              Send this payment
+            </button>
+            <p id="detail">{failures.find((f) => f.number === failure)?.detail}</p>
+          </div>
           <p role="alert" className="problem">
             {problem}
           </p>
         </form>
 
-        <div className="results">
-          <Comparison
-            books={books}
-            statement={statement}
-            busy={busy}
-            onReconcile={() => act(api.reconcile)}
-          />
+        <Stage
+          payment={shown}
+          books={books}
+          statement={statement}
+          live={watching}
+          busy={busy}
+          onReconcile={() => act(api.reconcile)}
+          onDeposit={() => act(api.deposit)}
+        />
 
-          <section aria-labelledby="payments">
-            <h2 id="payments">Payments</h2>
-            {books?.payments.length ? (
-              books.payments.map((p) => <PaymentStory key={p.id} payment={p} />)
-            ) : (
-              <p className="empty">None yet. Send one to see each step the ledger takes.</p>
-            )}
+        {forPeople.length > 0 && (
+          <section aria-labelledby="people">
+            <h2 id="people">For a person to check</h2>
+            <ul className="reviews">
+              {forPeople.map((r) => (
+                <li key={r.id}>
+                  <strong>{reasons[r.reason] ?? r.reason}</strong>
+                  <span>{r.action}</span>
+                  <Id value={r.subject} />
+                </li>
+              ))}
+            </ul>
           </section>
+        )}
 
-          {forPeople.length > 0 && (
-            <section aria-labelledby="people">
-              <h2 id="people">For a person to check</h2>
-              <ul className="reviews">
-                {forPeople.map((r) => (
-                  <li key={r.id}>
-                    <strong>{reasons[r.reason] ?? r.reason}</strong>
-                    <span>
-                      {r.action}. <Id value={r.subject} />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+        {payments.length > 1 && (
+          <section aria-labelledby="payments">
+            <h2 id="payments">Your payments</h2>
+            <ul className="payments">
+              {payments.map((p) => (
+                <li key={p.id}>
+                  <button
+                    type="button"
+                    aria-pressed={p.id === shown?.id}
+                    onClick={() => {
+                      setChosen(p.id);
+                      document.getElementById('stage')?.scrollIntoView({ block: 'nearest' });
+                    }}
+                  >
+                    <span className="number">{ugx(p.amount)}</span>
+                    <span>{failureOf(p)?.name}</span>
+                    <State payment={p} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
-          {books && books.entries.length > 0 && <Journal books={books} />}
-        </div>
+        {books && books.entries.length > 0 && <Journal books={books} />}
       </main>
 
       <footer>
@@ -208,95 +244,108 @@ export function App() {
   );
 }
 
-function Comparison(props: {
+/** Our books on the left, the provider's on the right, and the network that loses things in between. */
+function Stage(props: {
+  payment?: Payment;
   books: Books | null;
   statement: Statement | null;
+  live: boolean;
   busy: boolean;
   onReconcile: () => void;
+  onDeposit: () => void;
 }) {
-  const ours = props.books?.balances.provider_float ?? 0;
-  const theirs = props.statement?.balance ?? 0;
-  const used = Boolean(props.books?.payments.length || props.statement?.lines.length);
-  const run = props.books?.lastRun;
-  const fixed = props.books?.reviews.filter((r) => r.runId === run?.id) ?? [];
+  const { books, statement } = props;
+  const payment = props.payment ?? example;
+  const line = statement?.lines.find((l) => l.reference === payment.id);
+  // Fees only show on the statement, so compare the payment itself.
+  const booked = (books?.entries ?? [])
+    .filter((e) => e.kind !== 'fee' && (e.subject === payment.id || e.subject === line?.txId))
+    .flatMap((e) => e.postings)
+    .filter((p) => p.account === 'provider_float')
+    .reduce((sum, p) => sum + p.amount, 0);
+  const isExample = payment === example;
+
+  const ours = books?.balances.provider_float ?? 0;
+  const theirs = statement?.balance ?? 0;
+  const used = Boolean(books?.payments.length || statement?.lines.length);
   const match = used && ours === theirs;
-  let verdict = 'Send a payment to start';
-  if (used) {
-    verdict =
-      match
-        ? 'The books match'
-        : `They differ by ${ugx(Math.abs(ours - theirs))}. Fees and missed money only show on the statement, so reconcile to settle it.`;
-  }
+  const run = books?.lastRun;
+  const fixed = books?.reviews.filter((r) => r.runId === run?.id) ?? [];
+
   return (
-    <section aria-labelledby="compare" className="compare">
-      <h2 id="compare">Do the books match?</h2>
-      <dl className={match ? 'final' : undefined}>
+    <section id="stage" className="stage" aria-label="Messages between the ledger and the provider">
+      <div className="band heads">
+        <h2>Our ledger</h2>
+        <p>
+          {isExample ? 'Example: ' : ''}
+          {failureOf(payment)?.name ?? 'Payment'}
+        </p>
+        <h2>The provider</h2>
+      </div>
+
+      <Exchange key={payment.id} payment={payment} live={props.live} />
+
+      <div className="band outcome">
+        <p>
+          <State payment={payment} />
+          <span>Booked {ugx(isExample ? payment.amount : booked)}</span>
+        </p>
+        <p>This payment</p>
+        <p>{isExample || line ? `${ugx(line?.amount ?? payment.amount)} moved` : 'No money moved'}</p>
+      </div>
+
+      <div className={match ? 'band totals match' : 'band totals'}>
         <div>
-          <dt>Our ledger</dt>
-          <dd>{ugx(ours)}</dd>
+          <h3>We say we hold</h3>
+          <p className="figure">{ugx(ours)}</p>
         </div>
-        <div>
-          <dt>Provider’s record</dt>
-          <dd>{ugx(theirs)}</dd>
-        </div>
-      </dl>
-      <p className={used ? (match ? 'verdict match' : 'verdict differ') : 'verdict'} aria-live="polite">
-        {verdict}
-      </p>
-      <button className={used && !match ? 'primary' : undefined} disabled={props.busy || !used} onClick={props.onReconcile}>
-        Reconcile with the statement
-      </button>
-      {run && (
-        <div className="run">
-          <p>
-            Last reconciled at {time(run.at)} against {run.lines} statement {run.lines === 1 ? 'line' : 'lines'}.{' '}
-            {fixed.length === 0 && 'No mismatches found.'}
+        <div className="verdict">
+          <p aria-live="polite">
+            {!used && 'Send a payment to start'}
+            {match && <strong>The books match</strong>}
+            {used && !match && (
+              <>
+                <strong>They differ by {ugx(Math.abs(ours - theirs))}</strong>
+                <span>Only the statement shows fees and missed money.</span>
+              </>
+            )}
           </p>
-          {fixed.length > 0 && (
-            <ul>
-              {fixed.map((r) => (
-                <li key={r.id}>
-                  {reasons[r.reason] ?? r.reason}. {r.action}.
-                </li>
-              ))}
-            </ul>
+          {used && (
+            <button className={match ? undefined : 'primary'} disabled={props.busy} onClick={props.onReconcile}>
+              Reconcile with the statement
+            </button>
+          )}
+          {run && (
+            <div className="run">
+              <p>
+                Last run {time(run.at)}, {run.lines} statement {run.lines === 1 ? 'line' : 'lines'}
+                {fixed.length === 0 && ', no mismatches'}
+              </p>
+              <ul>
+                {fixed.map((r) => (
+                  <li key={r.id}>
+                    {reasons[r.reason] ?? r.reason}. {r.action}.
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </div>
-      )}
+        <div>
+          <h3>It really holds</h3>
+          <p className="figure">{ugx(theirs)}</p>
+          <button disabled={props.busy} onClick={props.onDeposit}>
+            Add unexpected money
+          </button>
+        </div>
+      </div>
     </section>
   );
 }
 
-function PaymentStory({ payment }: { payment: Payment }) {
-  return (
-    <article className="payment">
-      <h3>
-        <span>{ugx(payment.amount)}</span>
-        <span className={`state ${payment.state.toLowerCase()}`}>{states[payment.state]}</span>
-        <Id value={payment.id} />
-      </h3>
-      <ol>
-        <li>
-          <time>{time(payment.createdAt)}</time>
-          <span>
-            <strong>Payment saved</strong> before anything is sent.
-          </span>
-        </li>
-        {payment.events.map((e) => {
-          const { heard, did } = describe(e);
-          return (
-            <li key={e.id}>
-              <time>{time(e.at)}</time>
-              <span>
-                <strong>{heard}.</strong> {did}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
-    </article>
-  );
-}
+const State = ({ payment }: { payment: Payment }) => (
+  <span className={`state ${payment.state.toLowerCase()}`}>{states[payment.state]}</span>
+);
 
 function Journal({ books }: { books: Books }) {
   return (

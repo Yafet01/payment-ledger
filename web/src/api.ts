@@ -33,7 +33,7 @@ export type Books = {
   lastRun: { id: number; at: string; lines: number; ledgerBalance: number; providerBalance: number } | null;
 };
 
-export type Statement = { balance: number; lines: { txId: string }[] };
+export type Statement = { balance: number; lines: { txId: string; reference: string | null; amount: number; fee: number }[] };
 
 export class ApiError extends Error {
   constructor(

@@ -2,18 +2,21 @@ import type { Payment, PaymentEvent } from './api';
 
 /** The fake provider picks its behaviour from the payer's number. The ledger is never told. */
 export const failures = [
-  { number: 4, name: 'The request times out', detail: 'The money moves, but the reply never comes' },
-  { number: 3, name: 'The callback is lost', detail: 'The provider never says it was paid' },
-  { number: 1, name: 'The callback comes three times', detail: 'Only one of them may count' },
-  { number: 5, name: 'Callbacks arrive out of order', detail: 'An old "still waiting" lands after "paid"' },
-  { number: 8, name: 'It says failed, then paid', detail: 'The first message was wrong' },
-  { number: 6, name: 'The wrong amount is paid', detail: 'The customer pays 10% too little' },
-  { number: 10, name: 'The provider is down', detail: 'It refuses the first request' },
-  { number: 9, name: 'The provider goes silent', detail: 'No callback, and it will not answer checks' },
-  { number: 11, name: 'It says paid, but was not', detail: 'Only the statement shows the truth' },
-  { number: 7, name: 'The customer declines', detail: 'An ordinary failed payment' },
-  { number: 0, name: 'Nothing goes wrong', detail: 'For comparison' },
+  { number: 4, group: 'Messages go missing', name: 'The request times out', detail: 'The money moves, but the reply never comes' },
+  { number: 3, group: 'Messages go missing', name: 'The callback is lost', detail: 'The provider never says it was paid' },
+  { number: 9, group: 'Messages go missing', name: 'The provider goes silent', detail: 'No callback, and it will not answer checks' },
+  { number: 10, group: 'Messages go missing', name: 'The provider is down', detail: 'It refuses the first request' },
+  { number: 1, group: 'Messages mislead', name: 'The callback comes three times', detail: 'Only one of them may count' },
+  { number: 5, group: 'Messages mislead', name: 'Callbacks arrive out of order', detail: 'An old "still waiting" lands after "paid"' },
+  { number: 8, group: 'Messages mislead', name: 'It says failed, then paid', detail: 'The first message was wrong' },
+  { number: 11, group: 'Messages mislead', name: 'It says paid, but was not', detail: 'Only the statement shows the truth' },
+  { number: 6, group: 'The payment itself', name: 'The wrong amount is paid', detail: 'The customer pays 10% too little' },
+  { number: 7, group: 'The payment itself', name: 'The customer declines', detail: 'An ordinary failed payment' },
+  { number: 0, group: 'The payment itself', name: 'Nothing goes wrong', detail: 'For comparison' },
 ];
+
+export const payerFor = (failure: number) => `2567000000${String(failure).padStart(2, '0')}`;
+export const failureOf = (payment: Payment) => failures.find((f) => payerFor(f.number) === payment.payer);
 
 export const ugx = (amount: number) => `UGX ${amount.toLocaleString('en-GB').replace('-', '\u2212')}`;
 
@@ -55,14 +58,7 @@ export const reasons: Record<string, string> = {
   bad_message: 'A callback we could not trust',
 };
 
-const sources: Record<PaymentEvent['source'], string> = {
-  request: 'Asked the provider to collect',
-  callback: 'Callback',
-  status_check: 'Asked again',
-  statement: 'Statement',
-};
-
-const answers: Record<PaymentEvent['status'], string> = {
+export const answers: Record<PaymentEvent['status'], string> = {
   PENDING: 'still waiting',
   SUCCESSFUL: 'paid',
   FAILED: 'failed',
@@ -70,7 +66,7 @@ const answers: Record<PaymentEvent['status'], string> = {
   NO_ANSWER: 'no answer',
 };
 
-const outcomes: Record<string, string> = {
+export const outcomes: Record<string, string> = {
   settled: 'Recorded the payment once.',
   held_in_suspense: 'Held the money in suspense for a person to check.',
   already_recorded: 'Already recorded, so nothing changed.',
@@ -82,13 +78,3 @@ const outcomes: Record<string, string> = {
   kept_payment: 'Kept the payment and flagged it.',
   refused: 'Not trusted, so nothing recorded.',
 };
-
-export function describe(event: PaymentEvent) {
-  const accepted = event.source === 'request' && event.status === 'PENDING';
-  const amount = event.status === 'SUCCESSFUL' && event.amount ? `, ${ugx(event.amount)}` : '';
-  const repeats = event.times > 1 ? ` Then the same message came ${event.times - 1} more times and was ignored.` : '';
-  return {
-    heard: `${sources[event.source]}: ${accepted ? 'accepted' : answers[event.status]}${amount}`,
-    did: (outcomes[event.outcome] ?? '') + repeats,
-  };
-}
