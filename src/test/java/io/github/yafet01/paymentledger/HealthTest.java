@@ -1,6 +1,7 @@
 package io.github.yafet01.paymentledger;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -30,6 +31,11 @@ class HealthTest {
 	@Test
 	void otherActuatorEndpointsStayPrivate() throws Exception {
 		mvc.perform(get("/actuator/env")).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void browsersAskWhetherThePageChanged() throws Exception {
+		mvc.perform(get("/sample.txt")).andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-cache"));
 	}
 
 }
