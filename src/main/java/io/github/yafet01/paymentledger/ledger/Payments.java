@@ -45,13 +45,16 @@ class Payments {
 		if (request.payer() == null || !request.payer().matches("2567\\d{8}")) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Payer must be a number like 256700000000.");
 		}
-		int used = db.sql("""
-				select (select count(*) from payment where sandbox_id = s.id) from sandbox s
-				where id = ? and expires_at > now()""")
+		// Requests for one sandbox take turns, or several could take its last place. Counting must come after the lock.
+		db.sql("select id from sandbox where id = ? and expires_at > now() for no key update")
 			.param(sandbox)
-			.query(Integer.class)
+			.query(UUID.class)
 			.optional()
 			.orElseThrow(Sandboxes::notFound);
+		int used = db.sql("select count(*) from payment where sandbox_id = ?")
+			.param(sandbox)
+			.query(Integer.class)
+			.single();
 
 		boolean isNew = used < MAX_PER_SANDBOX && db.sql("""
 				insert into payment (sandbox_id, idempotency_key, amount, payer) values (?, ?, ?, ?)

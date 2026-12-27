@@ -2,9 +2,13 @@ package io.github.yafet01.paymentledger.ledger;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Semaphore;
 
 import io.github.yafet01.paymentledger.ledger.ProviderClient.Reply;
+
+import jakarta.annotation.PreDestroy;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +24,9 @@ class PaymentWorker {
 
 	static final int MAX_ATTEMPTS = 7;
 
+	// shortcut: 50 conversations at a time suits 0.1 CPU and 5 database connections; raise it on a bigger host
+	private static final int MAX_AT_ONCE = 50;
+
 	private static final Logger log = LoggerFactory.getLogger(PaymentWorker.class);
 
 	private final JdbcClient db;
@@ -34,6 +41,10 @@ class PaymentWorker {
 
 	private final Duration unit;
 
+	private final ExecutorService threads = Executors.newVirtualThreadPerTaskExecutor();
+
+	private final Semaphore free = new Semaphore(MAX_AT_ONCE);
+
 	PaymentWorker(JdbcClient db, TransactionTemplate tx, ProviderClient provider, PaymentRules rules, Books books,
 			@Value("${demo.time-unit}") Duration unit) {
 		this.db = db;
@@ -44,25 +55,43 @@ class PaymentWorker {
 		this.unit = unit;
 	}
 
+	/** Starts what is due and does not wait for it, so a slow reply delays only its own payment. */
 	@Scheduled(fixedDelayString = "${demo.time-unit}")
 	void run() {
-		// shortcut: a batch waits for its slowest reply, start payments independently if 50 at a time is too few.
+		// Every sandbox's first due payment goes before anybody's second, so no visitor can fill the queue.
 		// Claiming pushes the next check into the future, so a crash after this line only delays the payment.
 		List<Payment> due = db.sql("""
 				update payment set attempts = attempts + 1, next_check_at = now() + ? * interval '1 ms'
-				where id in (select id from payment where next_check_at <= now()
-				             order by next_check_at limit 50 for update skip locked)
-				returning\s""" + Payment.COLUMNS).param(unit.toMillis() * 10).query(Payment.class).list();
-		try (var threads = Executors.newVirtualThreadPerTaskExecutor()) {
-			due.forEach(p -> threads.execute(() -> {
+				where id in (
+				    select p.id from payment p join (
+				        select id, row_number() over (partition by sandbox_id order by next_check_at) turn
+				        from payment where next_check_at <= now()) line on line.id = p.id
+				    where p.next_check_at <= now()
+				    order by line.turn, p.next_check_at limit ? for update of p skip locked)
+				returning\s""" + Payment.COLUMNS)
+			.params(unit.toMillis() * 10, free.availablePermits())
+			.query(Payment.class)
+			.list();
+		for (Payment p : due) {
+			free.acquireUninterruptibly();
+			threads.execute(() -> {
 				try {
 					advance(p);
 				}
 				catch (RuntimeException e) {
 					log.warn("Payment {} will be tried again", p.id(), e);
 				}
-			}));
+				finally {
+					free.release();
+				}
+			});
 		}
+	}
+
+	/** Lets started payments finish while the database is still there. */
+	@PreDestroy
+	void stop() {
+		threads.close();
 	}
 
 	/** No transaction is open while we wait for the provider. */

@@ -76,6 +76,43 @@ class PaymentFlowTest {
 	}
 
 	@Test
+	void aSandboxNeverHoldsMoreThanItsLimit() throws Exception {
+		var statuses = new ArrayList<Integer>();
+		try (var threads = Executors.newVirtualThreadPerTaskExecutor()) {
+			var requests = new ArrayList<Callable<Integer>>();
+			for (int i = 0; i < 200; i++) {
+				String key = "key-" + i;
+				requests.add(() -> pay(key, 5000, 7).status());
+			}
+			for (var result : threads.invokeAll(requests)) {
+				statuses.add(result.get());
+			}
+		}
+
+		assertThat(count("payment")).isEqualTo(100);
+		assertThat(statuses).containsOnly(202, 429);
+		assertThat(Collections.frequency(statuses, 202)).isEqualTo(100);
+	}
+
+	@Test
+	void oneVisitorsSlowPaymentsDoNotHoldUpAnother() {
+		UUID slow = sandbox;
+		db.update("""
+				insert into payment (sandbox_id, idempotency_key, amount, payer)
+				select ?, 'slow-' || n, 5000, '256700000004' from generate_series(1, 300) n""", slow);
+		sandbox = newSandbox();
+		UUID quick = payment("key", 5000, 0);
+
+		waitUntil("the quick payment to be sent",
+				() -> db.queryForObject("select attempts from payment where id = ?", Integer.class, quick) > 0);
+
+		assertThat(db.queryForObject("select count(*) from payment where sandbox_id = ? and attempts = 0", Integer.class,
+				slow))
+			.as("slow payments still waiting for their turn")
+			.isGreaterThan(100);
+	}
+
+	@Test
 	void sameKeyWithADifferentRequestIsRefused() {
 		pay("key", 5000, 0);
 
