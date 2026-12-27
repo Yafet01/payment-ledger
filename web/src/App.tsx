@@ -361,8 +361,9 @@ function Journal({ books }: { books: Books }) {
         <table>
           <thead>
             <tr>
+              <th scope="col" className="extra">Time</th>
               <th scope="col">Entry</th>
-              <th scope="col">For</th>
+              <th scope="col" className="extra">For</th>
               {Object.values(accounts).map((name) => (
                 <th scope="col" key={name} className="number">
                   {name}
@@ -373,8 +374,9 @@ function Journal({ books }: { books: Books }) {
           <tbody>
             {books.entries.map((entry) => (
               <tr key={entry.id}>
+                <td className="number time extra">{time(entry.at)}</td>
                 <th scope="row">{kinds[entry.kind] ?? entry.kind}</th>
-                <td>
+                <td className="extra">
                   <Id value={entry.subject} />
                 </td>
                 {Object.keys(accounts).map((code) => (
@@ -387,9 +389,9 @@ function Journal({ books }: { books: Books }) {
           </tbody>
           <tfoot>
             <tr>
-              <th scope="row" colSpan={2}>
-                Balance
-              </th>
+              <td className="extra" />
+              <th scope="row">Balance</th>
+              <td className="extra" />
               {Object.keys(accounts).map((code) => (
                 <td key={code} className="number">
                   {signed(books.balances[code]) || '0'}

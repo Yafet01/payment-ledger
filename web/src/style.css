@@ -585,6 +585,8 @@ section > .note {
 
 .scroll {
   overflow-x: auto;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
 }
 
 table {
@@ -594,14 +596,28 @@ table {
 
 th,
 td {
-  padding: 8px 16px 8px 0;
+  padding: 8px 16px;
   border-bottom: 1px solid var(--line);
   text-align: left;
   white-space: nowrap;
 }
 
+/* column rules, as in an account book */
+:is(th, td) + :is(th, td) {
+  border-left: 1px solid var(--line);
+}
+
+thead th {
+  border-bottom-color: var(--ink);
+  background: var(--network);
+}
+
 tbody th {
   font-weight: 400;
+}
+
+tbody tr:hover {
+  background: var(--network);
 }
 
 tfoot th,
@@ -615,10 +631,13 @@ tfoot td {
   font-variant-numeric: tabular-nums;
 }
 
-th.number,
-td.number {
-  padding: 8px 0 8px 16px;
+:is(th, td).number {
   text-align: right;
+}
+
+td.time {
+  color: var(--quiet);
+  text-align: left;
 }
 
 .hidden {
@@ -708,5 +727,15 @@ footer {
     grid-template-columns: 96px minmax(0, 1fr) auto;
     gap: 8px;
     padding: 8px 4px;
+  }
+
+  /* Amounts matter more than times and references here. */
+  .extra {
+    display: none;
+  }
+
+  th,
+  td {
+    padding: 8px;
   }
 }
