@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import * as api from './api';
 import type { Books, Payment, Statement } from './api';
 import { Exchange, example } from './Exchange';
@@ -299,7 +299,11 @@ function Stage(props: {
         <p>{isExample || line ? `${ugx(line?.amount ?? payment.amount)} moved` : 'No money moved'}</p>
       </div>
 
-      <div className={match ? 'band totals match' : 'band totals'}>
+      <div
+        className={match ? 'band totals match' : 'band totals'}
+        // Both totals share one size, chosen so the longer one fits its column.
+        style={{ '--longest': Math.max(ugx(ours).length, ugx(theirs).length) } as CSSProperties}
+      >
         <div>
           <h3>We say we hold</h3>
           <p className="figure">{ugx(ours)}</p>
