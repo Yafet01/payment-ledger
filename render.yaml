@@ -1,7 +1,7 @@
 # Render Blueprint: one Docker web service on the free plan, with the database on Neon.
 services:
   - type: web
-    name: payment-ledger
+    name: payment-ledger-demo   # also the address: payment-ledger-demo.onrender.com
     runtime: docker
     plan: free
     region: oregon   # keep the Neon project in AWS US West 2, next to it
@@ -14,19 +14,3 @@ services:
         sync: false
       - key: SPRING_DATASOURCE_PASSWORD
         sync: false
-
-  # Same app under a clearer address. Takes the database settings from the old service, which goes once this one is live.
-  - type: web
-    name: payment-ledger-demo
-    runtime: docker
-    plan: free
-    region: oregon
-    autoDeployTrigger: checksPass
-    healthCheckPath: /actuator/health/liveness
-    envVars:
-      - key: SPRING_DATASOURCE_URL
-        fromService: { type: web, name: payment-ledger, envVarKey: SPRING_DATASOURCE_URL }
-      - key: SPRING_DATASOURCE_USERNAME
-        fromService: { type: web, name: payment-ledger, envVarKey: SPRING_DATASOURCE_USERNAME }
-      - key: SPRING_DATASOURCE_PASSWORD
-        fromService: { type: web, name: payment-ledger, envVarKey: SPRING_DATASOURCE_PASSWORD }

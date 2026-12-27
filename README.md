@@ -4,7 +4,7 @@
 
 A mobile-money ledger that keeps the right balance when the payment provider's messages arrive twice, late, out of order or never. Java 25, Spring Boot 4, PostgreSQL and React.
 
-**[Break a payment yourself](https://payment-ledger-ytpl.onrender.com)**. The free host sleeps, so the first visit can take about a minute. Everything is simulated: no real money, provider or phone number is involved.
+**[Break a payment yourself](https://payment-ledger-demo.onrender.com)**. The free host sleeps, so the first visit can take about a minute. Everything is simulated: no real money, provider or phone number is involved.
 
 ![Page showing a payment that timed out, then settled, with the ledger and the provider agreeing](docs/page.jpg)
 
