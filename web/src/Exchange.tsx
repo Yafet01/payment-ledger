@@ -20,7 +20,7 @@ export const example: Payment = {
 
 /** Turns what the ledger recorded into messages that cross, or fail to cross, between the two sides. */
 function messages(payment: Payment): Row[] {
-  const collect: Row = { direction: 'out', label: `Collect ${ugx(payment.amount)}`, at: payment.createdAt, note: 'Saved before sending.' };
+  const collect: Row = { direction: 'out', label: `Collect ${ugx(payment.amount)}`, at: payment.createdAt, note: 'Saved before sending' };
   const failure = failureOf(payment)?.number;
   const rows = [collect];
   // A callback can be recorded before the reply to the request that caused it.
@@ -36,7 +36,7 @@ function messages(payment: Payment): Row[] {
         direction: 'in',
         label: `${e.source === 'callback' ? 'Callback' : 'Statement'}: ${answers[e.status]}${paid}${times}`,
         at: e.at,
-        note: e.times > 1 ? `${note} The repeats were ignored.` : note,
+        note: e.times > 1 ? `${note}, repeats ignored` : note,
       });
       return;
     }
@@ -52,7 +52,7 @@ function messages(payment: Payment): Row[] {
       }
     } else {
       if (!checked && (failure === 3 || failure === 9)) {
-        rows.push({ direction: 'in', label: 'Callback', lost: true, note: 'It never came, so the ledger asks.' });
+        rows.push({ direction: 'in', label: 'Callback', lost: true, note: 'It never came, so the ledger asks' });
       }
       checked = true;
       rows.push({ direction: 'out', label: 'What happened to it?' });
@@ -73,7 +73,7 @@ export function Exchange({ payment, live }: { payment: Payment; live: boolean })
       ))}
       {open && payment.events.length > 0 && (
         <li className="message waiting">
-          <p className="note">{payment.checking ? 'Will ask again shortly.' : 'Stopped asking. The statement will tell.'}</p>
+          <p className="note">{payment.checking ? 'Will ask again shortly' : 'Stopped asking, the statement will tell'}</p>
         </li>
       )}
     </ol>

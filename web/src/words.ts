@@ -67,14 +67,14 @@ export const answers: Record<PaymentEvent['status'], string> = {
 };
 
 export const outcomes: Record<string, string> = {
-  settled: 'Recorded the payment once.',
-  held_in_suspense: 'Held the money in suspense for a person to check.',
-  already_recorded: 'Already recorded, so nothing changed.',
-  ignored_as_old: 'Out of date, so ignored.',
-  outcome_unknown: 'Unknown is not failed, so it will ask again.',
-  waiting: 'Will check again.',
-  not_received: 'Safe to send again with the same reference.',
-  failed: 'Marked as failed. No money recorded.',
-  kept_payment: 'Kept the payment and flagged it.',
-  refused: 'Not trusted, so nothing recorded.',
+  settled: 'Recorded the payment once',
+  held_in_suspense: 'Held the money in suspense for a person to check',
+  already_recorded: 'Already recorded, so nothing changed',
+  ignored_as_old: 'Out of date, so ignored',
+  outcome_unknown: 'Unknown is not failed, so it will ask again',
+  waiting: 'Will check again',
+  not_received: 'Safe to send again with the same reference',
+  failed: 'Marked as failed, no money recorded',
+  kept_payment: 'Kept the payment and flagged it',
+  refused: 'Not trusted, so nothing recorded',
 };

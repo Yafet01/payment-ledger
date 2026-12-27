@@ -16,6 +16,7 @@ export function App() {
   const [amount, setAmount] = useState('5000');
   // null follows the newest payment
   const [chosen, setChosen] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   // After an action, keep reading for a while: a late callback can arrive when nothing looks active.
@@ -128,7 +129,7 @@ export function App() {
         <h1>Break a payment, then check the books</h1>
         <p>
           Mobile-money providers go quiet, repeat themselves and get things wrong. Finish the sentence and watch this
-          ledger still end up with the right money. Everything here is simulated.
+          ledger still end up with the right money. It is all simulated.
         </p>
       </header>
 
@@ -138,14 +139,18 @@ export function App() {
             <label>
               Send UGX{' '}
               <input
-                type="number"
+                inputMode="numeric"
                 aria-label="Amount in UGX"
-                min={500}
-                max={5000000}
-                step={1}
                 required
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
+                value={editing ? amount : grouped(amount)}
+                onFocus={() => setEditing(true)}
+                onBlur={() => setEditing(false)}
+                onChange={(e) => {
+                  const next = e.target.value.replace(/[,\s]/g, '');
+                  const valid = /^\d+$/.test(next) && Number(next) >= 500 && Number(next) <= 5_000_000;
+                  e.target.setCustomValidity(valid ? '' : 'Enter a whole amount from 500 to 5,000,000');
+                  setAmount(next);
+                }}
               />
               ,
             </label>{' '}
@@ -195,7 +200,7 @@ export function App() {
         {forPeople.length > 0 && (
           <section aria-labelledby="people">
             <h2 id="people">For a person to check</h2>
-            <ul className="reviews">
+            <ul className="sheet reviews">
               {forPeople.map((r) => (
                 <li key={r.id}>
                   <strong>{reasons[r.reason] ?? r.reason}</strong>
@@ -210,7 +215,7 @@ export function App() {
         {payments.length > 1 && (
           <section aria-labelledby="payments">
             <h2 id="payments">Your payments</h2>
-            <ul className="payments">
+            <ul className="sheet payments">
               {payments.map((p) => (
                 <li key={p.id}>
                   <button
@@ -306,7 +311,7 @@ function Stage(props: {
             {used && !match && (
               <>
                 <strong>They differ by {ugx(Math.abs(ours - theirs))}</strong>
-                <span>Only the statement shows fees and missed money.</span>
+                <span>Only the statement shows fees and missed money</span>
               </>
             )}
           </p>
@@ -324,7 +329,7 @@ function Stage(props: {
               <ul>
                 {fixed.map((r) => (
                   <li key={r.id}>
-                    {reasons[r.reason] ?? r.reason}. {r.action}.
+                    {reasons[r.reason] ?? r.reason}: {r.action[0].toLowerCase() + r.action.slice(1)}
                   </li>
                 ))}
               </ul>
@@ -357,12 +362,12 @@ function Journal({ books }: { books: Books }) {
       <p className="note">
         Every entry adds up to zero, and none can be edited. The database refuses both.
       </p>
-      <div className="scroll" tabIndex={0} role="region" aria-labelledby="journal">
+      <div className="sheet scroll" tabIndex={0} role="region" aria-labelledby="journal">
         <table>
           <thead>
             <tr>
               <th scope="col" className="extra">Time</th>
-              <th scope="col">Entry</th>
+              <th scope="col" className="entry">Entry</th>
               <th scope="col" className="extra">For</th>
               {Object.values(accounts).map((name) => (
                 <th scope="col" key={name} className="number">
@@ -404,6 +409,8 @@ function Journal({ books }: { books: Books }) {
     </section>
   );
 }
+
+const grouped = (amount: string) => (/^\d+$/.test(amount) ? Number(amount).toLocaleString('en-GB') : amount);
 
 const signed = (amount?: number) =>
   amount ? `${amount > 0 ? '+' : '\u2212'}${Math.abs(amount).toLocaleString('en-GB')}` : '';

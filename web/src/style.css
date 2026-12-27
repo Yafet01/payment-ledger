@@ -14,6 +14,7 @@
   --red-soft: #ffe2dc;
   --amber: #6b4700;
   --amber-soft: #ffedc2;
+  --pen-soft: #e8ebfc;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   /* our books, the network, the provider's books */
   --ours: 32%;
@@ -60,19 +61,19 @@ h2,
 h3,
 strong,
 th {
-  font-weight: 700;
+  font-weight: 500;
 }
 
 nav {
   display: flex;
   gap: 24px;
   align-items: center;
-  min-height: 64px;
+  min-height: 56px;
 }
 
 .name {
   margin-right: auto;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 a {
@@ -81,8 +82,8 @@ a {
 }
 
 header {
-  padding-top: 16px;
-  padding-bottom: 32px;
+  padding-top: 8px;
+  padding-bottom: 20px;
 }
 
 h1 {
@@ -92,8 +93,12 @@ h1 {
 }
 
 header p {
-  max-width: 68ch;
+  max-width: 84ch;
   color: var(--quiet);
+}
+
+form {
+  margin-bottom: -12px;
 }
 
 main {
@@ -111,8 +116,8 @@ h2 {
 
 .sentence {
   font-size: clamp(1.75rem, 4.2vw, 3rem);
-  font-weight: 700;
-  line-height: 1.4;
+  font-weight: 500;
+  line-height: 1.32;
 }
 
 /* The blanks in the sentence are the controls. */
@@ -131,13 +136,9 @@ h2 {
 
 .sentence input {
   width: 4.6em;
-  appearance: textfield;
   cursor: text;
 }
 
-.sentence input::-webkit-inner-spin-button {
-  display: none;
-}
 
 /* Browsers without this keep the fixed width above. */
 @supports (field-sizing: content) {
@@ -161,7 +162,7 @@ h2 {
   flex-wrap: wrap;
   gap: 8px 16px;
   align-items: center;
-  margin-top: 20px;
+  margin-top: 16px;
 }
 
 .go p {
@@ -172,14 +173,14 @@ button {
   min-height: 48px;
   padding: 8px 20px;
   border: 1px solid var(--ink);
-  border-radius: 4px;
+  border-radius: 8px;
   background: #fff;
   color: inherit;
   font: inherit;
 }
 
 button {
-  font-weight: 700;
+  font-weight: 500;
   cursor: pointer;
   transition: background-color 150ms var(--ease);
 }
@@ -224,7 +225,7 @@ form .problem {
   container-type: inline-size;
   overflow: hidden;
   border: 1px solid var(--ink);
-  border-radius: 4px;
+  border-radius: 12px;
   background: linear-gradient(
     to right,
     #fff var(--ours),
@@ -258,17 +259,15 @@ form .problem {
   display: grid;
   gap: 8px;
   align-content: start;
-  min-height: 256px;
-  padding: 8px 0 24px;
+  min-height: 240px;
+  padding: 0 0 20px;
 }
 
 .message .note {
   grid-column: 1;
   grid-row: 1;
-  align-self: end;
-  padding: 0 24px;
-  /* the last line of the note sits on the message's own line */
-  transform: translateY(8px);
+  /* level with the message's label, however many lines it needs */
+  padding: 8px 24px 0;
 }
 
 .message time {
@@ -366,7 +365,6 @@ form .problem {
 
 .waiting .note {
   color: var(--quiet);
-  transform: none;
 }
 
 .arriving .line {
@@ -448,7 +446,7 @@ form .problem {
   border-bottom: 6px double transparent;
   /* nine digits must fit the narrower, provider's column; both totals stay the same size */
   font-size: calc((26cqi - 48px) / 8.6);
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -505,7 +503,7 @@ form .problem {
 
 .state {
   padding: 0 8px;
-  border-radius: 2px;
+  border-radius: 4px;
   background: var(--network);
   font-weight: 500;
 }
@@ -528,21 +526,26 @@ form .problem {
 
 /* Below the stage */
 
+.sheet {
+  overflow: hidden;
+  border: 1px solid var(--ink);
+  border-radius: 12px;
+}
+
 .reviews li {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
   align-items: baseline;
-  padding: 12px 0;
+  padding: 12px 16px;
+}
+
+.sheet > li + li {
   border-top: 1px solid var(--line);
 }
 
 .reviews code {
   margin-left: auto;
-}
-
-.payments {
-  border-top: 1px solid var(--line);
 }
 
 .payments button {
@@ -551,18 +554,22 @@ form .problem {
   gap: 16px;
   align-items: center;
   width: 100%;
-  padding: 8px 12px;
+  padding: 8px 16px;
   border: 0;
-  border-bottom: 1px solid var(--line);
   border-radius: 0;
   background: transparent;
   font-weight: 400;
   text-align: left;
 }
 
-.payments button:hover,
-.payments button[aria-pressed='true'] {
-  background: var(--network);
+.payments button[aria-pressed='true'],
+.payments button[aria-pressed='true']:hover:enabled {
+  background: var(--pen-soft);
+  box-shadow: inset 4px 0 0 var(--pen);
+}
+
+.payments button:focus-visible {
+  outline-offset: -3px;
 }
 
 .payments .number {
@@ -585,8 +592,6 @@ section > .note {
 
 .scroll {
   overflow-x: auto;
-  border: 1px solid var(--ink);
-  border-radius: 4px;
 }
 
 table {
@@ -616,15 +621,11 @@ tbody th {
   font-weight: 400;
 }
 
-tbody tr:hover {
-  background: var(--network);
-}
-
 tfoot th,
 tfoot td {
   border-top: 1px solid var(--ink);
   border-bottom: 0;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .number {
@@ -680,7 +681,6 @@ footer {
     grid-column: 2;
     grid-row: 2;
     padding: 0 12px;
-    transform: none;
     font-size: 0.875rem;
     text-align: center;
   }
@@ -726,7 +726,7 @@ footer {
   .payments button {
     grid-template-columns: 96px minmax(0, 1fr) auto;
     gap: 8px;
-    padding: 8px 4px;
+    padding: 8px 16px;
   }
 
   /* Amounts matter more than times and references here. */
@@ -737,5 +737,11 @@ footer {
   th,
   td {
     padding: 8px;
+  }
+
+  tbody th,
+  thead .entry,
+  tfoot th {
+    padding-left: 16px;
   }
 }
