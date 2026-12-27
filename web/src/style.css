@@ -239,8 +239,10 @@ form .problem {
   background: linear-gradient(
     to right,
     #fff var(--ours),
-    var(--network) var(--ours) calc(100% - var(--theirs)),
-    var(--kiosk) calc(100% - var(--theirs))
+    var(--ink) var(--ours) calc(var(--ours) + 1px),
+    var(--network) calc(var(--ours) + 1px) calc(100% - var(--theirs)),
+    var(--ink) calc(100% - var(--theirs)) calc(100% - var(--theirs) + 1px),
+    var(--kiosk) calc(100% - var(--theirs) + 1px)
   );
 }
 
